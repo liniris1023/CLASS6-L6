@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>小六生字挑戰站｜聽一聽・選一選・寫一寫</title>
+  <style>
+    :root{
+      --pink:#ec4899; --pink2:#fbcfe8; --pink-bg:#fdf2f8;
+      --purple:#7e22ce; --purple-bg:#f3e8ff;
+      --blue:#2563eb; --blue-bg:#eff6ff;
+      --yellow:#d97706; --yellow-bg:#fffbeb;
+      --green:#059669; --green-bg:#ecfdf5;
+      --rose:#e11d48; --rose-bg:#fff1f2;
+      --slate:#334155; --muted:#64748b;
+      --shadow:0 8px 28px rgba(236,72,153,.12);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",Arial,sans-serif;
+      color:var(--slate);
+      background:linear-gradient(180deg,#fdf2f8 0%,#fefce8 48%,#eff6ff 100%);
+      min-height:100vh;
+    }
+    button,input{font:inherit}
+    button{cursor:pointer;border:none}
+    button:disabled{cursor:not-allowed;opacity:.55}
+    .container{max-width:1080px;margin:0 auto;padding:22px 16px 36px}
+    .hide{display:none!important}
+    .hero,.panel,.header,.finish,.teacher-panel{
+      background:#fff;border:4px solid #fce7f3;border-radius:36px;
+      box-shadow:var(--shadow);
+    }
+    .hero{padding:30px 22px;text-align:center}
+    .emoji{font-size:64px;line-height:1}
+    h1{font-size:clamp(37px,5vw,53px);color:#be185d;margin:14px 0 8px;font-weight:900;letter-spacing:2px}
+    .subtitle{font-size:clamp(23px,3vw,29px);font-weight:900;color:var(--purple);margin:0 0 22px}
+    .name-wrap{max-width:470px;margin:0 auto;text-align:left}
+    .name-wrap label{display:block;font-size:22px;font-weight:900;color:var(--purple);margin:0 0 9px}
+    .name-input{
+      width:100%;border:4px solid var(--pink2);border-radius:22px;padding:16px 18px;
+      font-size:26px;font-weight:900;outline:none;
+    }
+    .name-input:focus{border-color:#f472b6}
+    .char-cloud{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;max-width:800px;margin:25px auto 0}
+    .char-chip{
+      padding:8px 13px;background:var(--pink-bg);border:2px solid #fce7f3;border-radius:15px;
+      color:#be185d;font-size:29px;font-weight:900;box-shadow:0 2px 5px rgba(0,0,0,.03)
+    }
+    .stage-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+    .stage{
+      padding:23px 18px;border-radius:34px;border:4px solid;text-align:left;box-shadow:var(--shadow)
+    }
+    .stage.listen{background:var(--blue-bg);border-color:#bfdbfe}
+    .stage.fill{background:var(--yellow-bg);border-color:#fde68a}
+    .stage.write{background:var(--green-bg);border-color:#a7f3d0}
+    .stage .stage-icon{font-size:57px}
+    .stage h2{font-size:25px;line-height:1.35;margin:10px 0 7px;color:#1e293b;font-weight:900}
+    .stage p{font-size:19px;min-height:55px;margin:0;font-weight:800;line-height:1.55;color:#475569}
+    .btn-start{
+      margin-top:16px;width:100%;padding:16px 8px;border-radius:22px;color:#fff;
+      font-size:25px;font-weight:900;transition:transform .15s ease
+    }
+    .btn-start:hover{transform:scale(1.04)}
+    .listen .btn-start{background:var(--blue)}
+    .fill .btn-start{background:#d97706}
+    .write .btn-start{background:#10b981}
+    .teacher-link{
+      display:block;margin:25px auto 0;padding:14px 27px;border-radius:18px;
+      border:2px solid #e2e8f0;background:#fff;font-size:20px;font-weight:900;color:#475569;
+      box-shadow:0 2px 7px rgba(0,0,0,.04)
+    }
+    .header{
+      display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:15px 17px
+    }
+    .home-btn{
+      background:var(--pink-bg);color:#be185d;border-radius:17px;padding:13px 17px;
+      font-weight:900;font-size:19px
+    }
+    .page-title{margin:0;color:var(--purple);font-size:clamp(25px,3vw,34px);font-weight:900;text-align:center}
+    .pill{
+      padding:9px 15px;border:2px solid var(--pink2);background:var(--pink-bg);border-radius:99px;
+      color:#be185d;font-size:19px;font-weight:900
+    }
+    .progress-wrap{margin:18px 3px 0}
+    .progress-text{display:flex;justify-content:space-between;font-size:20px;font-weight:900;color:var(--purple);margin-bottom:7px}
+    .progress{height:20px;background:#fff;border:2px solid #fce7f3;border-radius:99px;overflow:hidden}
+    .progress-bar{height:100%;width:0;background:#f472b6;border-radius:99px;transition:width .35s ease}
+    .panel{padding:24px 18px 29px;margin-top:18px}
+    .row-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .score-pill{
+      border-radius:99px;padding:9px 14px;background:#d1fae5;color:#047857;
+      font-size:19px;font-weight:900
+    }
+    .instruction{text-align:center;margin:29px 0 0;font-size:clamp(25px,3vw,33px);font-weight:900;color:#1e293b}
+    .example{text-align:center;font-size:22px;font-weight:900;color:#db2777;margin:12px 0 0}
+    .sound-big{
+      display:block;margin:22px auto 0;padding:21px 36px;font-size:65px;border:4px solid var(--pink2);
+      border-radius:999px;background:#fce7f3;box-shadow:0 5px 15px rgba(236,72,153,.15);
+      transition:transform .15s ease
+    }
+    .sound-big:hover{transform:scale(1.08)}
+    .repeat{text-align:center;color:var(--purple);font-weight:900;font-size:21px;margin:13px 0 0}
+    .sentence{
+      margin:24px auto 0;max-width:780px;border:4px solid #fde68a;background:#fffbeb;border-radius:31px;
+      padding:25px 18px;text-align:center;font-weight:900;color:#1e293b;
+      font-size:clamp(36px,5vw,52px);line-height:1.5
+    }
+    .read-question{
+      display:block;margin:18px auto 0;background:#ffedd5;color:#c2410c;border-radius:16px;
+      padding:13px 23px;font-size:21px;font-weight:900
+    }
+    .choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:700px;margin:27px auto 0}
+    .choice{
+      min-height:112px;background:#fff;border:4px solid #e2e8f0;border-radius:29px;
+      font-size:63px;font-weight:900;color:#1e293b;transition:transform .15s ease,border-color .15s
+    }
+    .choice:hover:not(:disabled){transform:scale(1.04);border-color:#c084fc;background:#faf5ff}
+    .choice.right{border-color:#10b981;background:#d1fae5;color:#047857;opacity:1}
+    .choice.wrong{border-color:#f43f5e;background:#ffe4e6;color:#be123c;opacity:1}
+    .feedback{
+      max-width:700px;margin:25px auto 0;padding:22px;border:4px solid;border-radius:31px;text-align:center
+    }
+    .feedback.good{border-color:#a7f3d0;background:#ecfdf5}
+    .feedback.bad{border-color:#fecdd3;background:#fff1f2}
+    .feedback-title{font-size:29px;font-weight:900;margin:0}
+    .feedback.good .feedback-title{color:#047857}
+    .feedback.bad .feedback-title{color:#be123c}
+    .feedback-word{font-size:43px;font-weight:900;color:var(--purple);margin:9px 0 0}
+    .sound-small{
+      margin-top:12px;background:#fff;color:var(--purple);border-radius:16px;padding:13px 20px;
+      font-size:21px;font-weight:900;box-shadow:0 2px 7px rgba(0,0,0,.06)
+    }
+    .next-btn{
+      display:block;margin:18px auto 0;background:var(--pink);color:#fff;border-radius:22px;
+      padding:15px 31px;font-size:26px;font-weight:900
+    }
+    .writing-intro{text-align:center;margin-top:20px;color:var(--purple);font-size:26px;font-weight:900}
+    .show-char{text-align:center;color:#be185d;font-size:114px;font-weight:900;line-height:1.15;margin-top:8px}
+    .audio-chip{
+      display:block;width:max-content;max-width:100%;margin:8px auto 0;padding:10px 30px;
+      background:var(--pink-bg);border:2px solid var(--pink2);border-radius:999px;color:#be185d;
+      font-size:31px;font-weight:900
+    }
+    .trace-note{text-align:center;font-size:22px;color:#be185d;font-weight:900;margin:22px 0 12px}
+    .write-box{
+      width:min(340px,90vw);height:min(340px,90vw);margin:0 auto;position:relative;
+      border-radius:31px;border:4px solid #f9a8d4;background:#fff;overflow:hidden;box-shadow:var(--shadow)
+    }
+    .guide{position:absolute;pointer-events:none;inset:0}
+    .guide::before,.guide::after{content:"";position:absolute;border-color:#fecdd3;border-style:dashed}
+    .guide::before{left:50%;top:0;height:100%;border-width:0 0 0 2px}
+    .guide::after{top:50%;left:0;width:100%;border-width:2px 0 0}
+    .ghost{
+      position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+      color:#fce7f3;font-size:min(250px,67vw);font-weight:900;line-height:1;
+      pointer-events:none;user-select:none
+    }
+    #writeCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+    .writing-result{
+      max-width:480px;margin:16px auto 0;padding:15px;border:4px solid;border-radius:22px;text-align:center
+    }
+    .writing-result.pass{border-color:#a7f3d0;background:#ecfdf5}
+    .writing-result.fail{border-color:#fecdd3;background:#fff1f2}
+    .accuracy{font-size:34px;font-weight:900;margin:0}
+    .pass .accuracy{color:#047857}.fail .accuracy{color:#be123c}
+    .result-note{font-size:19px;font-weight:900;color:#334155;margin:5px 0 0}
+    .write-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:11px;margin-top:16px}
+    .clear-btn,.check-btn,.pass-btn{
+      padding:13px 23px;border-radius:17px;font-size:22px;font-weight:900
+    }
+    .clear-btn{background:var(--purple-bg);color:var(--purple)}
+    .check-btn{background:var(--pink);color:#fff}
+    .pass-btn{background:#10b981;color:#fff}
+    .finish{max-width:650px;margin:30px auto 0;padding:34px 18px;text-align:center}
+    .finish-icon{font-size:68px}
+    .finish h2{font-size:40px;color:#be185d;font-weight:900;margin:14px 0 10px}
+    .finish-score{font-size:28px;color:var(--purple);font-weight:900;margin:0}
+    .finish-note{font-size:21px;line-height:1.6;font-weight:800;color:#475569;margin:12px auto;max-width:560px}
+    .finish-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px}
+    .again-btn{background:var(--pink);color:#fff;padding:15px 29px;border-radius:22px;font-size:25px;font-weight:900}
+    .teacher-panel{padding:22px;margin-top:20px}
+    .teacher-heading{display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:16px}
+    .teacher-heading h2{font-size:29px;font-weight:900;margin:0;color:#1e293b}
+    .teacher-heading p{font-size:17px;color:var(--muted);font-weight:700;margin:7px 0 0}
+    .export,.delete{padding:12px 17px;border-radius:14px;font-size:18px;font-weight:900}
+    .export{background:#10b981;color:#fff}.delete{background:#fff1f2;color:#be123c}
+    .table-wrap{margin-top:20px;overflow:auto;border:1px solid #e2e8f0;border-radius:18px}
+    table{border-collapse:collapse;min-width:820px;width:100%;font-size:17px}
+    th{background:#f1f5f9;color:#334155;text-align:left;padding:13px;font-weight:900}
+    td{border-top:1px solid #f1f5f9;padding:13px;font-weight:700}
+    .empty{text-align:center;color:#94a3b8;padding:40px!important;font-weight:900}
+    .notice{
+      max-width:820px;margin:15px auto 0;background:#fff;border:2px dashed #f9a8d4;border-radius:16px;
+      padding:12px 16px;text-align:center;font-size:16px;font-weight:800;color:#7e22ce
+    }
+    @media (max-width:820px){
+      .stage-grid{grid-template-columns:1fr}
+      .stage p{min-height:auto}
+      .header{justify-content:center}
+      .page-title{width:100%;order:-1}
+      .panel{padding:18px 11px 23px}
+      .choice{font-size:56px;min-height:100px}
+    }
+  </style>
+</head>
+<body>
+  <main id="app"></main>
+<script>
+const WORDS = [
+ {char:"碧",word:"碧綠",audio:"碧綠的碧",sentence:"湖水一片＿綠，十分美麗。",choices:["碧","壁","避","璧"]},
+ {char:"疏",word:"疏散",audio:"疏散的疏",sentence:"聽到警報後，大家依指示＿散。",choices:["疏","梳","蔬","流"]},
+ {char:"凰",word:"鳳凰",audio:"鳳凰的凰",sentence:"傳說中的鳳＿展開彩色翅膀。",choices:["凰","皇","煌","蝗"]},
+ {char:"株",word:"一株小苗",audio:"一株小苗的株",sentence:"花園裡長出一＿小樹苗。",choices:["株","珠","蛛","殊"]},
+ {char:"巔",word:"山巔",audio:"山巔的巔",sentence:"登山隊終於站上山＿。",choices:["巔","顛","癲","頂"]},
+ {char:"戀",word:"留戀",audio:"留戀的戀",sentence:"畢業時，我很留＿校園生活。",choices:["戀","念","愛","憐"]},
+ {char:"蔭",word:"樹蔭",audio:"樹蔭的蔭",sentence:"天氣炎熱，我們在樹＿下乘涼。",choices:["蔭","陰","萌","葉"]},
+ {char:"紡",word:"紡織",audio:"紡織的紡",sentence:"工廠用棉花＿織成布。",choices:["紡","仿","訪","防"]},
+ {char:"緯",word:"緯線",audio:"緯線的緯",sentence:"地圖上橫向的線叫做＿線。",choices:["緯","偉","圍","違"]},
+ {char:"纖",word:"纖細",audio:"纖細的纖",sentence:"蜘蛛吐出＿細的絲。",choices:["纖","鮮","千","遷"]},
+ {char:"裊",word:"裊裊",audio:"炊煙裊裊的裊",sentence:"傍晚，屋頂升起＿＿炊煙。",choices:["裊","鳥","島","梟"]},
+ {char:"袖",word:"袖口",audio:"袖口的袖",sentence:"弟弟的＿口沾到了顏料。",choices:["袖","抽","油","由"]},
+ {char:"鋁",word:"鋁罐",audio:"鋁罐的鋁",sentence:"喝完飲料後，請將＿罐回收。",choices:["鋁","呂","鐵","銀"]},
+ {char:"廠",word:"工廠",audio:"工廠的廠",sentence:"爸爸到工＿參觀機器生產流程。",choices:["廠","廣","場","敞"]},
+ {char:"孜",word:"孜孜不倦",audio:"孜孜不倦的孜",sentence:"她＿＿不倦地練習閱讀。",choices:["孜","姿","資","滋"]},
+ {char:"猶",word:"猶豫",audio:"猶豫的猶",sentence:"面對兩個選項，他＿豫不決。",choices:["猶","優","尤","由"]},
+ {char:"陰",word:"陰天",audio:"陰天的陰",sentence:"今天是＿天，天空灰灰的。",choices:["陰","蔭","音","晴"]},
+ {char:"逝",word:"流逝",audio:"時間流逝的逝",sentence:"時間不停流＿，要好好珍惜。",choices:["逝","誓","勢","式"]},
+ {char:"斑",word:"斑點",audio:"斑點的斑",sentence:"梅花鹿身上有漂亮的＿點。",choices:["斑","班","般","搬"]}
+];
+const STORAGE_KEY = "grade6-word-quiz-records-v2";
+const app = document.getElementById("app");
+const state = {
+  page:"home", name:"", stage:"", questions:[], index:0, correct:0, selected:null, wrong:[],
+  writingScores:[], retryChars:[], writingScore:null, writingPassed:false
+};
+function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function esc(v){return String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
+function speak(text){
+  if(!("speechSynthesis" in window)){ alert("此裝置暫不支援語音播放，請由老師協助報讀。\\n語詞："+text); return; }
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text); u.lang="zh-TW"; u.rate=.72; u.pitch=1; speechSynthesis.speak(u);
+}
+function records(){ try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch(e){return []} }
+function saveRecord(item){ localStorage.setItem(STORAGE_KEY,JSON.stringify([item,...records()].slice(0,100))); }
+function header(title){
+ return `<header class="header"><button class="home-btn" onclick="goHome()">🏠 回首頁</button><h2 class="page-title">${title}</h2><span class="pill">👤 ${esc(state.name||"教師")}</span></header>`;
+}
+function progress(current,total){
+ const percent=Math.round(current/total*100);
+ return `<div class="progress-wrap"><div class="progress-text"><span>完成 ${current} / ${total}</span><span>${percent}%</span></div><div class="progress"><div class="progress-bar" style="width:${percent}%"></div></div></div>`;
+}
+function goHome(){ speechSynthesis && speechSynthesis.cancel(); state.page="home"; render(); }
+function render(){
+ if(state.page==="home") renderHome();
+ if(state.page==="choice") renderChoice();
+ if(state.page==="write") renderWriting();
+ if(state.page==="teacher") renderTeacher();
+ if(state.page==="finish") renderFinish();
+}
+function renderHome(){
+ app.innerHTML=`<div class="container">
+  <section class="hero">
+   <div class="emoji">🌈🌟📖</div><h1>小六生字挑戰站</h1>
+   <p class="subtitle">聽一聽・選一選・寫一寫</p>
+   <div class="name-wrap"><label for="studentName">👤 學生姓名</label>
+    <input id="studentName" class="name-input" placeholder="請輸入姓名，再選關卡" value="${esc(state.name)}" oninput="state.name=this.value">
+   </div>
+   <div class="char-cloud">${WORDS.map(w=>`<span class="char-chip">${w.char}</span>`).join("")}</div>
+  </section>
+  <section class="stage-grid">
+   <article class="stage listen"><div class="stage-icon">🔊</div><h2>第一關｜聽語詞選字</h2><p>只聽語音，選出正確生字</p><button class="btn-start" onclick="startChoice('listen')">開始挑戰</button></article>
+   <article class="stage fill"><div class="stage-icon">🧩</div><h2>第二關｜語詞填空</h2><p>閱讀句子，選字完成語詞</p><button class="btn-start" onclick="startChoice('fill')">開始挑戰</button></article>
+   <article class="stage write"><div class="stage-icon">✍️</div><h2>第三關｜描寫檢核</h2><p>沿著範字書寫，每字達 85% 才通過</p><button class="btn-start" onclick="startWriting()">開始挑戰</button></article>
+  </section>
+  <button class="teacher-link" onclick="openTeacher()">📋 教師端：查看紀錄</button>
+  <p class="notice">語音功能使用裝置內建中文語音；教師端紀錄儲存在目前使用的瀏覽器中。</p>
+ </div>`;
+}
+function requireName(){
+ state.name=(document.getElementById("studentName")?.value||state.name).trim();
+ if(!state.name){alert("請先輸入學生姓名，再開始挑戰！");return false;} return true;
+}
+function startChoice(kind){
+ if(!requireName())return;
+ state.page="choice";state.stage=kind;state.questions=shuffle(WORDS);state.index=0;state.correct=0;state.selected=null;state.wrong=[];
+ render();
+ if(kind==="listen") setTimeout(()=>speak(state.questions[0].audio),350);
+}
+function renderChoice(){
+ const item=state.questions[state.index], isListen=state.stage==="listen";
+ const title=isListen?"第一關：聽語詞選生字":"第二關：語詞填空選生字";
+ const options=item._options||(item._options=shuffle(item.choices));
+ app.innerHTML=`<div class="container">${header(title)}${progress(state.index,state.questions.length)}
+ <section class="panel">
+  <div class="row-top"><span class="pill">第 ${state.index+1} 題 / ${state.questions.length} 題</span><span class="score-pill">目前答對：${state.correct}</span></div>
+  ${isListen?`<p class="instruction">仔細聽語詞，再選出正確生字</p><p class="example">例如：陰天的陰</p>
+    <button class="sound-big" onclick="speak('${item.audio}')">🔊</button><p class="repeat">🔊 可重複播放</p>`:
+    `<p class="instruction">選一個字，完成語詞或句子</p><div class="sentence">${item.sentence}</div>
+    <button class="read-question" onclick="speak('${item.sentence.replaceAll("＿","空格")}')">🔊 報讀題目</button>`}
+  <div class="choice-grid">${options.map(ch=>{
+    let extra="";
+    if(state.selected){ if(ch===item.char)extra=" right"; else if(ch===state.selected)extra=" wrong"; }
+    return `<button class="choice${extra}" ${state.selected?"disabled":""} onclick="choose('${ch}')">${ch}</button>`;
+  }).join("")}</div>
+  ${state.selected?`<div class="feedback ${state.selected===item.char?"good":"bad"}">
+   <p class="feedback-title">${state.selected===item.char?"答對了！好棒！ ⭐":"再記一次，正確答案是："+item.char}</p>
+   <p class="feedback-word">${item.word}</p>
+   <button class="sound-small" onclick="speak('${item.audio}')">🔊 ${item.audio}</button>
+   <button class="next-btn" onclick="nextChoice()">${state.index+1===state.questions.length?"查看結果":"下一題 →"}</button>
+  </div>`:""}
+ </section></div>`;
+}
+function choose(ch){
+ if(state.selected)return;
+ state.selected=ch;
+ const item=state.questions[state.index];
+ if(ch===item.char)state.correct++; else state.wrong.push(item.char);
+ renderChoice();
+}
+function nextChoice(){
+ if(state.index+1>=state.questions.length){
+  const total=state.questions.length, score=Math.round(state.correct/total*100);
+  saveRecord({student:state.name,stage:state.stage==="listen"?"聽語詞選字":"語詞填空",score,detail:`${state.correct}/${total}`,wrong:state.wrong.join("、")||"無",date:new Date().toLocaleString("zh-TW")});
+  state.finish={title:state.stage==="listen"?"第一關：聽語詞選生字":"第二關：語詞填空選生字",correct:state.correct,total,note:""};
+  state.page="finish";render();return;
+ }
+ state.index++;state.selected=null;renderChoice();
+ if(state.stage==="listen")setTimeout(()=>speak(state.questions[state.index].audio),350);
+}
+function startWriting(){
+ if(!requireName())return;
+ state.page="write";state.index=0;state.writingScores=[];state.retryChars=[];state.writingScore=null;state.writingPassed=false;
+ renderWriting();
+}
+let draw = {canvas:null, ctx:null, down:false, last:null, ink:false};
+function renderWriting(){
+ const item=WORDS[state.index];
+ app.innerHTML=`<div class="container">${header("第三關：生字描寫檢核")}${progress(state.index,WORDS.length)}
+ <section class="panel">
+  <div class="row-top"><span class="pill">第 ${state.index+1} 字 / ${WORDS.length} 字</span>
+   <button class="read-question" onclick="speak('${item.audio}')">🔊 ${item.audio}</button></div>
+  <p class="writing-intro">聽語詞，沿著淡色範字寫一次</p>
+  <div class="show-char">${item.char}</div>
+  <span class="audio-chip">${item.audio}</span>
+  <p class="trace-note">✍️ 請沿著淡色範字描寫，正確率達 85% 才能通過</p>
+  <div class="write-box"><div class="guide"></div><div class="ghost">${item.char}</div><canvas id="writeCanvas"></canvas></div>
+  <div id="writingResult"></div>
+  <div class="write-actions">
+    <button class="clear-btn" id="clearBtn" onclick="clearWriting()">清除重寫</button>
+    <button class="check-btn" id="checkBtn" onclick="checkWriting()" disabled>🔍 檢查正確率</button>
+    <button class="pass-btn hide" id="passBtn" onclick="nextWriting()">下一個字 →</button>
+  </div>
+ </section></div>`;
+ setupCanvas();
+}
+function setupCanvas(){
+ const canvas=document.getElementById("writeCanvas"), rect=canvas.getBoundingClientRect(), ratio=window.devicePixelRatio||1;
+ canvas.width=Math.round(rect.width*ratio);canvas.height=Math.round(rect.height*ratio);
+ const ctx=canvas.getContext("2d");ctx.scale(ratio,ratio);ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=10;ctx.strokeStyle="#1e293b";
+ draw={canvas,ctx,down:false,last:null,ink:false};
+ function xy(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+ canvas.onpointerdown=e=>{if(state.writingPassed)return;draw.down=true;draw.last=xy(e);canvas.setPointerCapture(e.pointerId);}
+ canvas.onpointermove=e=>{if(!draw.down||state.writingPassed)return;const p=xy(e);ctx.beginPath();ctx.moveTo(draw.last.x,draw.last.y);ctx.lineTo(p.x,p.y);ctx.stroke();draw.last=p;draw.ink=true;state.writingScore=null;document.getElementById("checkBtn").disabled=false;document.getElementById("writingResult").innerHTML="";}
+ canvas.onpointerup=()=>{draw.down=false;draw.last=null;}
+ canvas.onpointercancel=canvas.onpointerup;
+}
+function clearWriting(){
+ if(state.writingPassed)return;
+ state.writingScore=null;renderWriting();
+}
+function getAccuracy(char){
+ const source=draw.canvas,size=150, student=document.createElement("canvas"), model=document.createElement("canvas");
+ student.width=student.height=model.width=model.height=size;
+ const s=student.getContext("2d"),m=model.getContext("2d");
+ s.drawImage(source,0,0,size,size);
+ m.fillStyle="#000";m.textAlign="center";m.textBaseline="middle";m.font='900 112px "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif';m.fillText(char,size/2,size/2+4);
+ const ink=s.getImageData(0,0,size,size).data, standard=m.getImageData(0,0,size,size).data, radius=6;
+ let standardCount=0, covered=0, inkCount=0, near=0;
+ const isInk=(x,y)=>x>=0&&y>=0&&x<size&&y<size&&ink[(y*size+x)*4+3]>25;
+ const isStandard=(x,y)=>x>=0&&y>=0&&x<size&&y<size&&standard[(y*size+x)*4+3]>25;
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  if(isStandard(x,y)){standardCount++;let hit=false;for(let dy=-radius;dy<=radius&&!hit;dy++)for(let dx=-radius;dx<=radius;dx++)if(dx*dx+dy*dy<=radius*radius&&isInk(x+dx,y+dy)){hit=true;break}if(hit)covered++;}
+  if(isInk(x,y)){inkCount++;let close=false;for(let dy=-radius;dy<=radius&&!close;dy++)for(let dx=-radius;dx<=radius;dx++)if(dx*dx+dy*dy<=radius*radius&&isStandard(x+dx,y+dy)){close=true;break}if(close)near++;}
+ }
+ const coverage=standardCount?covered/standardCount:0, neatness=inkCount?near/inkCount:0;
+ return Math.round((coverage*.68+neatness*.32)*100);
+}
+function checkWriting(){
+ if(!draw.ink||state.writingPassed)return;
+ const item=WORDS[state.index], score=getAccuracy(item.char);
+ state.writingScore=score;
+ const pass=score>=85; state.writingPassed=pass;
+ if(!pass&&!state.retryChars.includes(item.char))state.retryChars.push(item.char);
+ const box=document.getElementById("writingResult");
+ box.innerHTML=`<div class="writing-result ${pass?"pass":"fail"}"><p class="accuracy">正確率：${score}%</p><p class="result-note">${pass?"🎉 通過！你寫得很棒！":"還沒達到 85%，請清除後沿著範字再寫一次。"}</p></div>`;
+ document.getElementById("checkBtn").classList.toggle("hide",pass);
+ document.getElementById("clearBtn").disabled=pass;
+ document.getElementById("passBtn").classList.toggle("hide",!pass);
+}
+function nextWriting(){
+ if(!state.writingPassed)return;
+ state.writingScores.push(state.writingScore);
+ if(state.index+1>=WORDS.length){
+   const average=Math.round(state.writingScores.reduce((a,b)=>a+b,0)/state.writingScores.length);
+   saveRecord({student:state.name,stage:"生字描寫檢核",score:average,detail:`${WORDS.length}/${WORDS.length} 字達85%門檻；平均${average}%`,wrong:state.retryChars.length?`曾需重寫：${state.retryChars.join("、")}`:"無",date:new Date().toLocaleString("zh-TW")});
+   state.finish={title:"第三關：生字描寫檢核",correct:WORDS.length,total:WORDS.length,note:`你完成每個生字描寫，且每字都達到 85% 以上！平均正確率：${average}%`};
+   state.page="finish";render();return;
+ }
+ state.index++;state.writingScore=null;state.writingPassed=false;renderWriting();
+}
+function renderFinish(){
+ const f=state.finish,score=Math.round(f.correct/f.total*100);
+ app.innerHTML=`<div class="container">${header(f.title)}
+ <section class="finish"><div class="finish-icon">${score>=80?"🎉":"💪"}</div>
+  <h2>${f.title}完成！</h2><p class="finish-score">答對 ${f.correct} / ${f.total} 題　得分 ${score} 分</p>
+  <p class="finish-note">${f.note|| (score>=80?"你很棒！繼續保持。":"再練一次，你會越來越熟練！")}</p>
+  <div class="finish-actions"><button class="again-btn" onclick="restartCurrent()">再練一次</button><button class="home-btn" onclick="goHome()">回首頁</button></div>
+ </section></div>`;
+}
+function restartCurrent(){ if(state.stage==="listen"||state.stage==="fill")startChoice(state.stage);else startWriting(); }
+function openTeacher(){ state.name="教師";state.page="teacher";renderTeacher(); }
+function renderTeacher(){
+ const list=records();
+ app.innerHTML=`<div class="container">${header("教師端：測驗紀錄")}
+  <section class="teacher-panel">
+   <div class="teacher-heading"><div><h2>本裝置完成紀錄</h2><p>學生在此瀏覽器完成關卡後，紀錄會顯示於此。</p></div>
+   <div><button class="export" onclick="exportCSV()" ${list.length?"":"disabled"}>匯出 CSV</button> <button class="delete" onclick="clearRecords()">清除紀錄</button></div></div>
+   <div class="table-wrap"><table><thead><tr><th>姓名</th><th>關卡</th><th>得分</th><th>完成情形</th><th>待複習生字</th><th>時間</th></tr></thead><tbody>
+    ${list.length?list.map(r=>`<tr><td>${esc(r.student)}</td><td>${esc(r.stage)}</td><td>${esc(r.score)}</td><td>${esc(r.detail)}</td><td>${esc(r.wrong)}</td><td>${esc(r.date)}</td></tr>`).join(""):`<tr><td colspan="6" class="empty">尚無作答紀錄</td></tr>`}
+   </tbody></table></div>
+  </section></div>`;
+}
+function exportCSV(){
+ const list=records(), header=["姓名","關卡","得分","完成情形","待複習生字","時間"];
+ const rows=list.map(r=>[r.student,r.stage,r.score,r.detail,r.wrong,r.date]);
+ const csv="\ufeff"+[header,...rows].map(row=>row.map(v=>`"${String(v).replaceAll('"','""')}"`).join(",")).join("\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}), url=URL.createObjectURL(blob), a=document.createElement("a");
+ a.href=url;a.download="小六生字測驗紀錄.csv";a.click();URL.revokeObjectURL(url);
+}
+function clearRecords(){ if(confirm("確定要清除本裝置上的全部測驗紀錄嗎？")){localStorage.removeItem(STORAGE_KEY);renderTeacher();} }
+render();
+</script>
+</body>
+</html>
